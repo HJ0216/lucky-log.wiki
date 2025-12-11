@@ -3,41 +3,41 @@
 ## 기술 선택 과정
 
 ### 인증/인가 방식 결정 과정
-#### Session
+**Session**
 - **장점**: Thymeleaf에서 Spring Security Session을 위한 편의 기능 제공
 - **단점**
   - 세션 저장소(메모리/Redis/ElastiCache 등)을 관리해야 함
   - 서버 확장 시 세션 공유 구성 필요
 
-#### JWT
+**JWT**
 - **장점**: 서버 측 세션 저장소가 필요 없음
 - **단점**: SSR 기반(Thymeleaf)의 경우, 불필요한 토큰 주고받기 과정 증가
 
-### 촤종 인증/인가 방식
+**최종 인증/인가 방식**
 - **Session**
   - SSR(서버 사이드 렌더링) 환경에서 JWT보다 Session 방식을 간편하게 관리할 수 있음
 
 
 ### Session 저장 방식 결정 과정
-#### 1. In Memory  
+**1. In Memory**  
 - **장점**: 별도 설정 없이 JVM 메모리에 세션 저장 가능
 - **단점**: 서버 재시작 시 세션이 모두 초기화됨  
 → 개발 단계에서 서버를 자주 재시작하므로 사용이 어려움
 
-#### 2. Local Redis
+**2. Local Redis**  
 - **장점**: 서버 재시작과 무관하게 세션 유지 가능
 - **단점**: 개발 PC마다 Redis를 설치해야 해서 환경 불일치 가능성 존재    
 → Docker 사용으로 환경 차이를 줄이는 방식으로 개선 가능
 
-#### 3. Docker 기반 Redis
+**3. Docker 기반 Redis**  
 - **장점**: 개발 환경을 표준화할 수 있고, 팀 개발 시 환경 세팅이 쉬워짐
 - **단점**: 운영 환경에서 Docker를 세션 저장소로 직접 운용할 경우 관리 대상이 증가(환경변수, 헬스 체크, 스토리지 설정 등)
 
-#### 4. AWS ElastiCache
+**4. AWS ElastiCache**  
 - **장점**: 운영 환경에서 가장 안정적, 설정이 Docker보다 간단, 장애 자동 복구, 스냅샷 자동 백업 등 추가 기능 제공  
 → 운영 환경(Session Storage)으로 적합
 
-### 최종 Session 저장소
+**최종 Session 저장 방식**
 - 개발 환경: Docker Redis
 - 운영 환경: ElastiCache Redis
 
