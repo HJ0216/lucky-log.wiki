@@ -132,3 +132,37 @@
 
 이번 프로젝트에서는 전달해야 하는 데이터 양이 많아 URL 파라미터로 포함하기에 부적합  
 따라서 FlashAttributes를 유지하고, 직렬화 구현을 통해 오류 해결
+
+
+---
+### EC2 서버에서 실행 시 로그 시간이 KST와 다르게 출력
+**문제**  
+로컬 환경에서는 로그 시간이 KST로 출력되지만, EC2 서버에서 실행 시 로그 시간이 KST와 다르게 출력됨
+
+**원인**
+1. 서버 OS Timezone이 UTC로 설정됨
+  - EC2 기본 설정은 UTC 기준
+2. JVM Timezone 결정 우선순위
+  - 실행 옵션에 `-Duser.timezone=...` 이 있으면 최우선 적용
+  - 해당 옵션이 없을 경우 OS Timezone을 그대로 사용  
+    → 서버 OS가 UTC일 경우, JVM도 UTC 기준으로 동작
+
+**해결**
+```bash
+# EC2 서버 timezone 확인
+date
+
+# 리눅스 시스템에서 표준 시간대 설정 파일 교체
+sudo ln -sf /usr/share/zoneinfo/Asia/Seoul /etc/localtime
+
+# tzdata 패키지를 재설치하여 최신 timezone 데이터로 갱신
+sudo yum reinstall -y tzdata
+```
+
+**추가 정리 (+)**
+로그 시간 및 데이터 일관성을 위해 Timezone을 단일 기준(KST)으로 고정해야 하며, 다음 3가지 설정을 모두 맞추는 것이 중요
+1. Server Timezone: OS 레벨에서 KST 설정
+2. JVM Timezone
+  - OS Timezone보다 우선 적용되는 경우에 대비
+  - JVM 실행 옵션에 명시적으로 설정(`-Duser.timezone=Asia/Seoul`)
+3. DB Timezone: DB와 애플리케이션 간 시간 불일치 방지(`time_zone: Asia/Seoul`)
