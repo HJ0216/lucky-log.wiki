@@ -112,4 +112,23 @@
 
 
 
+---
 ## 문제 해결
+### Session에 저장하지 않는 객체의 직렬화 오류 발생
+**문제**  
+명시적으로 Session에 저장하지 않았음에도 불구하고, RedirectAttributes의 FlashAttribute 사용 시 직렬화 오류 발생
+
+**원인**  
+`RedirectAttributes.addFlashAttribute()`는 내부적으로 FlashMap을 사용하며, FlashMap 자체가 **Session에 임시 저장**되기 때문에 객체가 **Serializable**을 구현해야 함
+
+**Flash Attributes 동작 방식**
+1. Redirect 직전: FlashMap을 Session에 저장
+2. Redirect 이후: 다음 요청에서 FlashMap의 데이터를 Model로 자동 추가
+3. 다음 요청 처리 완료 시점: FlashMap을 Session에서 자동 삭제
+
+**해결**
+- [x] FlashAttributes에 담기는 객체에 `Serializable` 구현
+- [ ] Redirect URL에 쿼리 파라미터로 전달
+
+이번 프로젝트에서는 전달해야 하는 데이터 양이 많아 URL 파라미터로 포함하기에 부적합  
+따라서 FlashAttributes를 유지하고, 직렬화 구현을 통해 오류 해결
